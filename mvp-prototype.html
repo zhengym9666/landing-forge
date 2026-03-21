@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LandingForge - AI Landing Page Generator</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0a0a0a; color: #fff; }
+        
+        /* 页面容器 */
+        .page { display: none; min-height: 100vh; }
+        .page.active { display: block; }
+        
+        /* ===== 首页 ===== */
+        .home-page { background: linear-gradient(180deg, #0a0a0a 0%, #1a1a2e 100%); }
+        
+        .nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 60px; }
+        .logo { font-size: 24px; font-weight: 700; color: #fff; cursor: pointer; }
+        .logo span { color: #667eea; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { color: #999; text-decoration: none; font-size: 15px; transition: color 0.3s; cursor: pointer; }
+        .nav-links a:hover { color: #fff; }
+        .nav-cta { padding: 10px 24px; background: #667eea; color: white; border-radius: 8px; text-decoration: none; font-weight: 600; transition: transform 0.2s; cursor: pointer; border: none; font-size: 15px; }
+        .nav-cta:hover { transform: translateY(-2px); }
+        
+        .hero { text-align: center; padding: 80px 20px 60px; }
+        .hero-badge { display: inline-block; padding: 8px 16px; background: rgba(102, 126, 234, 0.2); border: 1px solid rgba(102, 126, 234, 0.3); border-radius: 20px; font-size: 13px; color: #667eea; margin-bottom: 24px; }
+        .hero h1 { font-size: 56px; font-weight: 700; line-height: 1.2; margin-bottom: 24px; }
+        .hero h1 span { background: linear-gradient(135deg, #667eea 0%, #a855f7 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero p { font-size: 20px; color: #999; max-width: 600px; margin: 0 auto 40px; }
+        .hero-cta { display: inline-block; padding: 16px 40px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 12px; font-size: 18px; font-weight: 600; text-decoration: none; cursor: pointer; border: none; transition: transform 0.2s, box-shadow 0.2s; }
+        .hero-cta:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4); }
+        
+        .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1000px; margin: 60px auto; padding: 0 20px; }
+        .feature-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 30px; text-align: left; }
+        .feature-icon { width: 50px; height: 50px; background: rgba(102, 126, 234, 0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 20px; }
+        .feature-card h3 { font-size: 18px; margin-bottom: 10px; }
+        .feature-card p { color: #999; font-size: 14px; line-height: 1.6; }
+        
+        .how-it-works { text-align: center; padding: 80px 20px; background: #0f0f0f; }
+        .section-title { font-size: 36px; font-weight: 700; margin-bottom: 20px; }
+        .section-subtitle { color: #999; font-size: 18px; margin-bottom: 50px; }
+        .steps { display: flex; justify-content: center; gap: 40px; max-width: 900px; margin: 0 auto; flex-wrap: wrap; }
+        .step { text-align: center; flex: 1; min-width: 200px; }
+        .step-number { width: 60px; height: 60px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; margin: 0 auto 20px; }
+        .step h3 { font-size: 18px; margin-bottom: 10px; }
+        .step p { color: #999; font-size: 14px; }
+        
+        .footer { text-align: center; padding: 40px 20px; border-top: 1px solid rgba(255,255,255,0.1); color: #666; font-size: 14px; }
+        
+        /* ===== 价格页 ===== */
+        .pricing-page { background: linear-gradient(180deg, #0a0a0a 0%, #1a1a2e 100%); }
+        
+        .pricing-hero { text-align: center; padding: 60px 20px; }
+        .pricing-hero h1 { font-size: 42px; font-weight: 700; margin-bottom: 16px; }
+        .pricing-hero p { color: #999; font-size: 18px; }
+        
+        .pricing-cards { display: flex; justify-content: center; gap: 30px; max-width: 1000px; margin: 0 auto; padding: 0 20px 60px; flex-wrap: wrap; }
+        .pricing-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 40px; flex: 1; min-width: 280px; max-width: 350px; text-align: center; transition: transform 0.3s; }
+        .pricing-card:hover { transform: translateY(-10px); }
+        .pricing-card.popular { border-color: #667eea; background: rgba(102, 126, 234, 0.1); position: relative; }
+        .pricing-badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: #667eea; padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .pricing-tier { font-size: 20px; font-weight: 600; margin-bottom: 16px; }
+        .pricing-price { font-size: 48px; font-weight: 700; margin-bottom: 8px; }
+        .pricing-price span { font-size: 16px; color: #999; font-weight: 400; }
+        .pricing-desc { color: #999; font-size: 14px; margin-bottom: 30px; }
+        .pricing-features { text-align: left; margin-bottom: 30px; }
+        .pricing-features li { list-style: none; padding: 10px 0; color: #ccc; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .pricing-features li::before { content: "✓"; color: #27ca40; margin-right: 10px; }
+        .pricing-btn { width: 100%; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; }
+        .pricing-btn.primary { background: #667eea; color: white; }
+        .pricing-btn.secondary { background: transparent; border: 2px solid #667eea; color: #667eea; }
+        .pricing-btn:hover { transform: translateY(-2px); }
+        
+        /* ===== 案例页 ===== */
+        .cases-page { background: #0f0f0f; }
+        
+        .cases-hero { text-align: center; padding: 60px 20px; }
+        .cases-hero h1 { font-size: 42px; font-weight: 700; margin-bottom: 16px; }
+        .cases-hero p { color: #999; font-size: 18px; }
+        
+        .cases-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; max-width: 1200px; margin: 0 auto; padding: 0 20px 60px; }
+        .case-card { background: #1a1a1a; border-radius: 16px; overflow: hidden; transition: transform 0.3s; cursor: pointer; }
+        .case-card:hover { transform: translateY(-8px); }
+        .case-preview { height: 180px; display: flex; align-items: center; justify-content: center; font-size: 14px; color: #666; position: relative; overflow: hidden; }
+        .case-preview.dark { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+        .case-preview.light { background: linear-gradient(135deg, #f5f5f5 0%, #fff 100%); }
+        .case-preview.gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .case-mock { text-align: center; padding: 30px; }
+        .case-mock-logo { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+        .case-mock-tagline { font-size: 12px; opacity: 0.7; }
+        .case-info { padding: 20px; border-top: 1px solid #333; }
+        .case-name { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+        .case-desc { font-size: 13px; color: #999; }
+        
+        .cases-cta { text-align: center; padding: 40px 20px 60px; }
+        .cases-cta h3 { font-size: 24px; margin-bottom: 20px; }
+        
+        /* ===== 生成页面 ===== */
+        .generator-page { background: #f5f5f5; }
+        
+        .gen-nav { display: flex; justify-content: space-between; align-items: center; padding: 16px 40px; background: white; border-bottom: 1px solid #eee; }
+        .gen-logo { font-size: 20px; font-weight: 700; color: #333; cursor: pointer; }
+        .gen-logo span { color: #667eea; }
+        .gen-nav-right { display: flex; align-items: center; gap: 20px; }
+        .gen-back { color: #666; text-decoration: none; font-size: 14px; cursor: pointer; }
+        .gen-back:hover { color: #333; }
+        
+        .gen-container { max-width: 1400px; margin: 0 auto; padding: 30px; }
+        .gen-main { display: grid; grid-template-columns: 400px 1fr; gap: 30px; min-height: calc(100vh - 180px); }
+        
+        .gen-form { background: white; border-radius: 16px; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); height: fit-content; }
+        .gen-form-title { font-size: 18px; font-weight: 600; margin-bottom: 24px; color: #333; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 13px; color: #666; margin-bottom: 8px; font-weight: 500; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px 14px; border: 2px solid #e5e5e5; border-radius: 10px; font-size: 14px; transition: border-color 0.3s; background: #fff; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #667eea; }
+        .form-group textarea { min-height: 100px; resize: vertical; font-family: inherit; }
+        .form-hint { font-size: 12px; color: #999; margin-top: 6px; }
+        
+        .theme-select { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .theme-option { padding: 12px 8px; border: 2px solid #e5e5e5; border-radius: 8px; text-align: center; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+        .theme-option:hover { border-color: #667eea; }
+        .theme-option.selected { border-color: #667eea; background: rgba(102, 126, 234, 0.1); color: #667eea; font-weight: 600; }
+        .theme-option-icon { font-size: 24px; margin-bottom: 6px; }
+        
+        .gen-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.2s; margin-top: 10px; }
+        .gen-btn:hover { transform: translateY(-2px); }
+        
+        .gen-preview { background: white; border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); overflow: hidden; display: flex; flex-direction: column; }
+        .preview-header { background: #f8f8f8; padding: 12px 20px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 8px; }
+        .preview-url { flex: 1; background: white; padding: 8px 14px; border-radius: 6px; font-size: 13px; color: #999; margin: 0 20px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .dot.red { background: #ff5f56; }
+        .dot.yellow { background: #ffbd2e; }
+        .dot.green { background: #27ca40; }
+        
+        .preview-frame { flex: 1; background: #fff; overflow: auto; }
+        .preview-site { min-height: 100%; }
+        .preview-hero { text-align: center; padding: 80px 30px; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; }
+        .preview-logo { font-size: 36px; font-weight: 700; margin-bottom: 16px; }
+        .preview-tagline { font-size: 20px; opacity: 0.9; margin-bottom: 40px; }
+        .preview-cta { display: inline-block; padding: 16px 36px; background: #667eea; color: white; border-radius: 10px; font-weight: 600; font-size: 16px; }
+        
+        .preview-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 60px 40px; max-width: 900px; margin: 0 auto; }
+        .preview-feature { text-align: center; padding: 24px; background: #f8f8f8; border-radius: 12px; }
+        .preview-feature-icon { font-size: 32px; margin-bottom: 12px; }
+        .preview-feature-title { font-weight: 600; color: #333; margin-bottom: 8px; }
+        .preview-feature-desc { font-size: 13px; color: #666; }
+        
+        .preview-footer { text-align: center; padding: 40px; background: #f8f8f8; color: #666; font-size: 14px; }
+        
+        .preview-site.dark .preview-hero { background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 100%); }
+        .preview-site.light .preview-hero { background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%); color: #333; }
+        .preview-site.light .preview-logo,
+        .preview-site.light .preview-tagline,
+        .preview-site.light .preview-cta { color: #333; }
+        .preview-site.light .preview-cta { background: #333; }
+        .preview-site.light .preview-feature { background: #f0f0f0; }
+        
+        .preview-actions { padding: 16px 20px; background: white; border-top: 1px solid #eee; display: flex; gap: 12px; justify-content: flex-end; }
+        .action-btn { padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all 0.2s; }
+        .action-btn.primary { background: #667eea; color: white; }
+        .action-btn.secondary { background: #f0f0f0; color: #333; }
+        .action-btn:hover { opacity: 0.9; }
+        
+        @media (max-width: 900px) {
+            .gen-main, .pricing-cards, .cases-grid { grid-template-columns: 1fr; }
+            .features { grid-template-columns: 1fr; }
+            .nav { padding: 20px; }
+            .hero h1 { font-size: 36px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 首页 -->
+    <div class="page home-page active" id="homePage">
+        <nav class="nav">
+            <div class="logo" onclick="goToPage('home')">Landing<span>Forge</span></div>
+            <div class="nav-links">
+                <a onclick="goToPage('pricing')">Pricing</a>
+                <a onclick="goToPage('cases')">Showcase</a>
+                <a href="#">Features</a>
+            </div>
+            <button class="nav-cta" onclick="goToPage('generator')">Get Started</button>
+        </nav>
+        
+        <section class="hero">
+            <div class="hero-badge">✨ AI-powered</div>
+            <h1>Generate High-Converting<br><span>Landing Pages in 30 Seconds</span></h1>
+            <p>No design experience needed. Just input your project info and get professional marketing pages instantly. Multiple themes available, deploy anywhere.</p>
+            <button class="hero-cta" onclick="goToPage('generator')">🚀 Start Generating Now</button>
+        </section>
+        
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>快速生成</h3>
+                <p>30秒内完成页面生成，基于AI模型理解最佳营销页面设计</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎨</div>
+                <h3>多主题可选</h3>
+                <p>科技风、简约风、创意风等多种主题，一键切换预览</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📦</div>
+                <h3>直接下载</h3>
+                <p>生成完整的HTML/CSS文件，可直接部署到任意平台</p>
+            </div>
+        </section>
+        
+        <section class="how-it-works">
+            <h2 class="section-title">如何使用</h2>
+            <p class="section-subtitle">三步完成你的专属 Landing Page</p>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>输入项目信息</h3>
+                    <p>填写名称、描述、核心卖点</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>选择主题</h3>
+                    <p>挑选喜欢的主题风格</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>下载使用</h3>
+                    <p>获取完整页面代码</p>
+                </div>
+            </div>
+        </section>
+        
+        <footer class="footer">
+            <p>© 2026 LandingForge. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <!-- 价格页 -->
+    <div class="page pricing-page" id="pricingPage">
+        <nav class="nav">
+            <div class="logo" onclick="goToPage('home')">Landing<span>Forge</span></div>
+            <div class="nav-links">
+                <a onclick="goToPage('pricing')">Pricing</a>
+                <a onclick="goToPage('cases')">Showcase</a>
+                <a href="#">Features</a>
+            </div>
+            <button class="nav-cta" onclick="goToPage('generator')">Get Started</button>
+        </nav>
+        
+        <section class="pricing-hero">
+            <h1>Simple, Transparent Pricing</h1>
+            <p>Choose the plan that works best for you</p>
+        </section>
+        
+        <div class="pricing-cards">
+            <div class="pricing-card">
+                <div class="pricing-tier">Free</div>
+                <div class="pricing-price">$0</div>
+                <div class="pricing-desc">Perfect for trying things out</div>
+                <ul class="pricing-features">
+                    <li>Generate 1 Landing Page</li>
+                    <li>Basic themes (3 options)</li>
+                    <li>Standard resolution export</li>
+                    <li>Community support</li>
+                </ul>
+                <button class="pricing-btn secondary">Get Started</button>
+            </div>
+            
+            <div class="pricing-card popular">
+                <div class="pricing-badge">Most Popular</div>
+                <div class="pricing-tier">Pro</div>
+                <div class="pricing-price">$3<span>/use</span></div>
+                <div class="pricing-desc">For individual developers & small teams</div>
+                <ul class="pricing-features">
+                    <li>Unlimited generations</li>
+                    <li>All premium themes (10+)</li>
+                    <li>HD export</li>
+                    <li>Priority support</li>
+                    <li>Commercial license</li>
+                </ul>
+                <button class="pricing-btn primary">Buy Now</button>
+            </div>
+            
+            <div class="pricing-card">
+                <div class="pricing-tier">Enterprise</div>
+                <div class="pricing-price">$15<span>/mo</span></div>
+                <div class="pricing-desc">For teams and businesses</div>
+                <ul class="pricing-features">
+                    <li>Unlimited + API access</li>
+                    <li>Custom theme development</li>
+                    <li>Team collaboration</li>
+                    <li>Dedicated support</li>
+                    <li>Analytics dashboard</li>
+                </ul>
+                <button class="pricing-btn secondary">Contact Us</button>
+            </div>
+        </div>
+        
+        <footer class="footer">
+            <p>© 2026 LandingForge. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <!-- 案例页 -->
+    <div class="page cases-page" id="casesPage">
+        <nav class="nav">
+            <div class="logo" onclick="goToPage('home')">Landing<span>Forge</span></div>
+            <div class="nav-links">
+                <a onclick="goToPage('pricing')">Pricing</a>
+                <a onclick="goToPage('cases')">Showcase</a>
+                <a href="#">Features</a>
+            </div>
+            <button class="nav-cta" onclick="goToPage('generator')">Get Started</button>
+        </nav>
+        
+        <section class="cases-hero">
+            <h1>Real Projects</h1>
+            <p>See what others have built with LandingForge</p>
+        </section>
+        
+        <div class="cases-grid">
+            <div class="case-card">
+                <div class="case-preview dark">
+                    <div class="case-mock">
+                        <div class="case-mock-logo">📱 AppFlow</div>
+                        <div class="case-mock-tagline">移动应用一键部署平台</div>
+                    </div>
+                </div>
+                <div class="case-info">
+                    <div class="case-name">AppFlow - 应用部署平台</div>
+                    <div class="case-desc">暗色科技风，突出技术实力</div>
+                </div>
+            </div>
+            
+            <div class="case-card">
+                <div class="case-preview light">
+                    <div class="case-mock">
+                        <div class="case-mock-logo" style="color:#333">🌿 GreenLeaf</div>
+                        <div class="case-mock-tagline" style="color:#666">环保产品电商品牌</div>
+                    </div>
+                </div>
+                <div class="case-info">
+                    <div class="case-name">GreenLeaf - 环保电商店铺</div>
+                    <div class="case-desc">清新自然风，传递环保理念</div>
+                </div>
+            </div>
+            
+            <div class="case-card">
+                <div class="case-preview gradient">
+                    <div class="case-mock">
+                        <div class="case-mock-logo">🎮 GameStudio</div>
+                        <div class="case-mock-tagline">独立游戏工作室</div>
+                    </div>
+                </div>
+                <div class="case-info">
+                    <div class="case-name">PixelQuest - 游戏工作室</div>
+                    <div class="case-desc">彩色渐变风，充满活力</div>
+                </div>
+            </div>
+            
+            <div class="case-card">
+                <div class="case-preview dark">
+                    <div class="case-mock">
+                        <div class="case-mock-logo">💰 CryptoVault</div>
+                        <div class="case-mock-tagline">数字资产管理工具</div>
+                    </div>
+                </div>
+                <div class="case-info">
+                    <div class="case-name">CryptoVault - DeFi 工具</div>
+                    <div class="case-desc">专业金融风，信任感强</div>
+                </div>
+            </div>
+            
+            <div class="case-card">
+                <div class="case-preview light">
+                    <div class="case-mock">
+                        <div class="case-mock-logo" style="color:#333">🍳 KitchenAI</div>
+                        <div class="case-mock-tagline" style="color:#666">AI 食谱推荐</div>
+                    </div>
+                </div>
+                <div class="case-info">
+                    <div class="case-name">KitchenAI - 智能食谱</div>
+                    <div class="case-desc">温暖家庭风，贴近生活</div>
+                </div>
+            </div>
+            
+            <div class="case-card">
+                <div class="case-preview gradient">
+                    <div class="case-mock">
+                        <div class="case-mock-logo">🎵 BeatMaker</div>
+                        <div class="case-mock-tagline">AI 音乐创作工具</div>
+                    </div>
+                </div>
+                <div class="case-info">
+                    <div class="case-name">BeatMaker - 音乐工作站</div>
+                    <div class="case-desc">潮流酷炫风，年轻人最爱</div>
+                </div>
+            </div>
+        </div>
+        
+        <section class="cases-cta">
+            <h3>Want to create one too?</h3>
+            <button class="hero-cta" onclick="goToPage('generator')">🚀 Start Generating Now</button>
+        </section>
+        
+        <footer class="footer">
+            <p>© 2026 LandingForge. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <!-- 生成页面 -->
+    <div class="page generator-page" id="generatorPage">
+        <nav class="gen-nav">
+            <div class="gen-logo" onclick="goToPage('home')">Landing<span>Forge</span></div>
+            <div class="gen-nav-right">
+                <a class="gen-back" onclick="goToPage('home')">← 返回首页</a>
+            </div>
+        </nav>
+        
+        <div class="gen-container">
+            <div class="gen-main">
+                <div class="gen-form">
+                    <div class="gen-form-title">📝 配置你的 Landing Page</div>
+                    
+                    <div class="form-group">
+                        <label>项目名称 *</label>
+                        <input type="text" id="projectName" value="My Awesome App" placeholder="输入项目名称">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>一句话描述 *</label>
+                        <input type="text" id="projectTagline" value="用AI瞬间生成你的 Landing Page" placeholder="一句话介绍你的产品">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>核心卖点 *</label>
+                        <textarea id="projectFeatures" placeholder="每行一个卖点，支持emoji">⚡ 30秒快速生成
+🎨 10+精美主题
+📦 直接下载HTML</textarea>
+                        <div class="form-hint">每行一个卖点，最多3个</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>选择主题</label>
+                        <div class="theme-select">
+                            <div class="theme-option selected" onclick="selectTheme(this, 'dark')">
+                                <div class="theme-option-icon">🌙</div>
+                                暗色科技
+                            </div>
+                            <div class="theme-option" onclick="selectTheme(this, 'light')">
+                                <div class="theme-option-icon">☀️</div>
+                                清新简约
+                            </div>
+                            <div class="theme-option" onclick="selectTheme(this, 'colorful')">
+                                <div class="theme-option-icon">🌈</div>
+                                彩色渐变
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="gen-btn" onclick="generatePreview()">✨ 生成页面</button>
+                </div>
+                
+                <div class="gen-preview">
+                    <div class="preview-header">
+                        <span class="dot red"></span>
+                        <span class="dot yellow"></span>
+                        <span class="dot green"></span>
+                        <div class="preview-url">your-domain.com/preview</div>
+                    </div>
+                    
+                    <div class="preview-frame">
+                        <div class="preview-site dark" id="previewSite">
+                            <div class="preview-hero">
+                                <div class="preview-logo" id="previewLogo">My Awesome App</div>
+                                <div class="preview-tagline" id="previewTagline">用AI瞬间生成你的 Landing Page</div>
+                                <div class="preview-cta">立即开始 →</div>
+                            </div>
+                            <div class="preview-features" id="previewFeatures">
+                                <div class="preview-feature">
+                                    <div class="preview-feature-icon">⚡</div>
+                                    <div class="preview-feature-title">30秒快速生成</div>
+                                    <div class="preview-feature-desc">快速高效</div>
+                                </div>
+                                <div class="preview-feature">
+                                    <div class="preview-feature-icon">🎨</div>
+                                    <div class="preview-feature-title">10+精美主题</div>
+                                    <div class="preview-feature-desc">精美设计</div>
+                                </div>
+                                <div class="preview-feature">
+                                    <div class="preview-feature-icon">📦</div>
+                                    <div class="preview-feature-title">HTML下载</div>
+                                    <div class="preview-feature-desc">直接使用</div>
+                                </div>
+                            </div>
+                            <div class="preview-footer">
+                                © 2026 My Awesome App. All rights reserved.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-actions">
+                        <button class="action-btn secondary">📋 复制代码</button>
+                        <button class="action-btn primary">📥 下载 HTML</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const pages = {
+            home: 'homePage',
+            pricing: 'pricingPage',
+            cases: 'casesPage',
+            generator: 'generatorPage'
+        };
+        
+        function goToPage(pageName) {
+            Object.values(pages).forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+            document.getElementById(pages[pageName]).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+        
+        let currentTheme = 'dark';
+        function selectTheme(el, theme) {
+            document.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            currentTheme = theme;
+            document.getElementById('previewSite').className = 'preview-site ' + theme;
+        }
+        
+        document.getElementById('projectName').addEventListener('input', function(e) {
+            document.getElementById('previewLogo').textContent = e.target.value || '你的项目名称';
+            document.querySelector('.preview-footer').textContent = '© 2026 ' + (e.target.value || '你的项目') + '. All rights reserved.';
+        });
+        
+        document.getElementById('projectTagline').addEventListener('input', function(e) {
+            document.getElementById('previewTagline').textContent = e.target.value || '一句话介绍';
+        });
+        
+        document.getElementById('projectFeatures').addEventListener('input', function(e) {
+            const lines = e.target.value.split('\n').filter(line => line.trim());
+            const container = document.getElementById('previewFeatures');
+            container.innerHTML = '';
+            const icons = ['⚡', '🎨', '📦', '🚀', '💎', '🔥'];
+            lines.slice(0, 3).forEach((line, i) => {
+                const cleanLine = line.replace(/^[^\w]*/, '').trim();
+                container.innerHTML += `
+                    <div class="preview-feature">
+                        <div class="preview-feature-icon">${icons[i] || '•'}</div>
+                        <div class="preview-feature-title">${cleanLine}</div>
+                        <div class="preview-feature-desc">功能描述</div>
+                    </div>
+                `;
+            });
+        });
+        
+        function generatePreview() {
+            alert('🎉 页面已生成！可以下载HTML文件了。');
+        }
+    </script>
+</body>
+</html>
