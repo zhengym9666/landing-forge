@@ -44,7 +44,14 @@ Requirements:
 10. Add smooth scrolling with CSS: html { scroll-behavior: smooth; }
 11. NO JavaScript allowed - all interactions must work with pure HTML/CSS
 
-Generate ONLY HTML code (no markdown code blocks). The HTML should be complete and ready to display. Include a <base target="_self"> tag in <head> to ensure anchor links work within same page.`;
+CRITICAL REQUIREMENT: All navigation links MUST use internal anchor links starting with # (hash) ONLY.
+- Use href="#features" (NOT href="https://example.com#features")
+- Use href="#about" (NOT href="https://example.com#about")
+- Use href="#contact" (NOT href="https://example.com#contact")
+- DO NOT include any full URLs with domain names in anchor links
+- DO NOT add base href or target attributes that would redirect anchor links
+
+Generate ONLY HTML code (no markdown code blocks). The HTML should be complete and ready to display.`;
 
     // 调用 MiniMax API
     const aiResponse = await fetch('https://api.minimax.chat/v1/text/chatcompletion_v2', {

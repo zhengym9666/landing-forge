@@ -223,7 +223,7 @@ export default function Generator() {
                 <iframe
                   ref={iframeRef}
                   className="w-full h-full min-h-[500px]"
-                  sandbox="allow-scripts allow-same-origin"
+                  sandbox="allow-scripts allow-same-origin allow-top-navigation allow-forms"
                   title="Preview"
                 />
               ) : isGenerating ? (
