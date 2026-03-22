@@ -21,37 +21,27 @@ export async function POST(request: NextRequest) {
     const featureList = features.split('\n').filter((f: string) => f.trim()).slice(0, 3);
     console.log('Feature list:', featureList);
 
-    const prompt = `Generate a complete, single-file HTML landing page for "${projectName}" with tagline "${tagline}" and features: ${featureList.join(', ')}.
+    const prompt = `Generate a simple single-file HTML landing page for "${projectName}".
 
+Tagline: "${tagline}"
+Features: ${featureList.join(', ')}
 Theme: ${theme || 'dark'}
 
+KEEP IT VERY SIMPLE - single page, one view
+
 Requirements:
-1. Use Tailwind CSS via CDN (https://cdn.tailwindcss.com)
-2. Make it fully responsive and visually stunning
-3. Include a hero section with project name and tagline
-4. Include a features section with id="features" for anchor navigation
-5. Include an "About" or "How It Works" section with id="about"
-6. Include a "Contact" section with id="contact" containing a simple contact form (name, email, message fields)
-7. Include multiple call-to-action buttons using anchor links:
-   - "Learn More" buttons link to #features or #about
-   - "Get Started" links to #contact
-   - "Contact Us" links to #contact
-8. Include a simple footer
-9. Follow theme styling:
-   - dark: dark background with gradient, white text, purple/indigo accents
-   - light: clean white/gray background, dark text, blue accents
-   - colorful: vibrant gradient backgrounds, white text
-10. Add smooth scrolling with CSS: html { scroll-behavior: smooth; }
-11. NO JavaScript allowed - all interactions must work with pure HTML/CSS
+1. Use Tailwind CSS via CDN
+2. Just ONE section: centered hero with title, tagline, and features list
+3. Add 1-2 CTA buttons at bottom
+4. Simple, minimal styling
+5. Under 100 lines of HTML total
 
-CRITICAL REQUIREMENT: All navigation links MUST use internal anchor links starting with # (hash) ONLY.
-- Use href="#features" (NOT href="https://example.com#features")
-- Use href="#about" (NOT href="https://example.com#about")
-- Use href="#contact" (NOT href="https://example.com#contact")
-- DO NOT include any full URLs with domain names in anchor links
-- DO NOT add base href or target attributes that would redirect anchor links
+Styling:
+- dark: bg-gray-900 text-white
+- light: bg-white text-gray-900
+- colorful: bg-gradient-to-br from-purple-600 to-blue-500 text-white
 
-Generate ONLY HTML code (no markdown code blocks). The HTML should be complete and ready to display.`;
+Generate ONLY HTML code.`;
 
     // 调用 MiniMax API
     const aiResponse = await fetch('https://api.minimax.chat/v1/text/chatcompletion_v2', {
@@ -72,8 +62,8 @@ Generate ONLY HTML code (no markdown code blocks). The HTML should be complete a
             content: prompt
           }
         ],
-        temperature: 0.7,
-        max_tokens: 8000
+        temperature: 0.5,
+        max_tokens: 4000
       })
     });
 

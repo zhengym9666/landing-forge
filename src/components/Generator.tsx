@@ -95,13 +95,18 @@ export default function Generator() {
     URL.revokeObjectURL(url);
   };
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     if (!generatedCode) {
       alert('Please generate the page first');
       return;
     }
-    navigator.clipboard.writeText(generatedCode);
-    alert('📋 Code copied to clipboard!');
+    try {
+      await navigator.clipboard.writeText(generatedCode);
+      alert('✅ Code copied to clipboard!');
+    } catch (err) {
+      console.error('Failed to copy:', err);
+      alert('❌ Failed to copy. Please try again.');
+    }
   };
 
   return (
